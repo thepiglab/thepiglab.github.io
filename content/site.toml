@@ -1,0 +1,71 @@
+# Everything on the home page that is not a project lives here.
+# Projects are the Markdown files in content/work/.
+
+[lab]
+name = "PIG Lab"
+long_name = "Physiological Intelligence Group"
+place = "University of Florida"
+tagline = "We teach machines to read the signals a body gives off."
+github = "https://github.com/thepiglab"
+# The lab's own pig (hero, nav, icon): poster, classic, ochre, coral, lilac or sage.
+pig = "poster"
+# Where the site will be published. Needed if it lives under a path (a GitHub
+# project page, say), and it makes link previews and the sitemap work.
+# url = "https://thepiglab.github.io"
+about = [
+  "The Physiological Intelligence Group builds models and software for physiological signals: the EEG of a brain at rest or in seizure, the ECG in the minutes before an arrhythmia, the pressure inside a skull, the evoked potentials of a spinal cord, and the scans and slides that go with them.",
+  "Most of what we make is software you can run. Viewers that open a recording at once, models small enough to live in a browser tab, and the runtimes that keep the large ones fast. A good share of it is written in Rust.",
+]
+
+# The four threads of the lab's work. `key` matches `thread` in a project file.
+[[threads]]
+key = "brain"
+name = "Brain"
+text = "A family of EEG encoders, pretrained without labels and small enough to run in a browser tab."
+
+[[threads]]
+key = "body"
+name = "Heart and pressure"
+text = "Forecasts of intracranial pressure after brain injury, and of blood pressure in surgery and intensive care."
+# Folded away while ICPig and swinus rhythms are hidden; delete this line to show it again.
+listed = false
+
+[[threads]]
+key = "image"
+name = "Images"
+# A label for its projects only: no column in the row under the introduction.
+listed = false
+
+[[threads]]
+key = "tool"
+name = "Software"
+text = "Viewers and recorders made to be used, for EEG, CT and vitals. Pig Pal and iOink have been used in some of our surgeries."
+
+[[threads]]
+key = "machine"
+name = "Literature"
+# A label for its projects only: no column in the row under the introduction.
+listed = false
+
+# People. Exactly one `lead = true`; the rest are drawn in a row beneath.
+# `pig` picks the pig's colours: poster, ochre, coral, lilac, sage or classic.
+[[people]]
+name = "Big Serb"
+role = "Principal investigator"
+pig = "ochre"
+lead = true
+
+[[people]]
+name = "Christian"
+role = "Researcher"
+pig = "coral"
+
+[[people]]
+name = "Max"
+role = "Researcher"
+pig = "lilac"
+
+[[people]]
+name = "Edward"
+role = "Researcher"
+pig = "sage"

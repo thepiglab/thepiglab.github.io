@@ -1,0 +1,4 @@
+/target
+/static/wasm
+/dist
+.DS_Store

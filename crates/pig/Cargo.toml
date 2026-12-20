@@ -1,0 +1,8 @@
+[package]
+name = "pig"
+description = "The lab mascot as pixel data: one source for the server's PNGs and the browser's animation."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

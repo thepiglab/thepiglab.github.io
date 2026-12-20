@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
+<style>.t{font:12px system-ui,sans-serif;fill:#52514e}.h{font:600 13px system-ui,sans-serif;fill:#0b0b0b}.g{stroke:#e4e3df}.a{stroke:#8a8983}text.v{font:11px system-ui,sans-serif;fill:#52514e}.hf{fill:#2a78d6}.vllm{fill:#eb6834}.nf{fill:#1baf7a}.nfmx{fill:#eda100}@media (prefers-color-scheme:dark){.t,text.v{fill:#c3c2b7}.h{fill:#f0efec}.g{stroke:#3a3936}.a{stroke:#6b6a64}.hf{fill:#3987e5}.vllm{fill:#d95926}.nf{fill:#199e70}.nfmx{fill:#c98500}}</style>
+<title>Nemotron-3.5-Embed-1B: throughput relative to vLLM 0.32 (dashed line = 1.0x)</title><text class="h" x="8" y="20">Nemotron-3.5-Embed-1B: throughput relative to vLLM 0.32 (dashed line = 1.0x)</text>
+<rect class="hf" x="8" y="32" width="10" height="10" rx="2"/><text class="t" x="22" y="41">HF Transformers (sdpa)</text>
+<rect class="nf" x="184" y="32" width="10" height="10" rx="2"/><text class="t" x="198" y="41">findingnemo bf16</text>
+<rect class="nfmx" x="304" y="32" width="10" height="10" rx="2"/><text class="t" x="318" y="41">findingnemo MXFP8</text>
+<line class="g" x1="220.0" x2="220.0" y1="50" y2="429"/><text class="t" x="220.0" y="445" text-anchor="middle">0.00x</text>
+<line class="g" x1="298.3" x2="298.3" y1="50" y2="429"/><text class="t" x="298.3" y="445" text-anchor="middle">0.50x</text>
+<line class="g" x1="376.7" x2="376.7" y1="50" y2="429"/><text class="t" x="376.7" y="445" text-anchor="middle">1.00x</text>
+<line class="g" x1="455.0" x2="455.0" y1="50" y2="429"/><text class="t" x="455.0" y="445" text-anchor="middle">1.50x</text>
+<line class="g" x1="533.3" x2="533.3" y1="50" y2="429"/><text class="t" x="533.3" y="445" text-anchor="middle">2.00x</text>
+<line class="g" x1="611.7" x2="611.7" y1="50" y2="429"/><text class="t" x="611.7" y="445" text-anchor="middle">2.50x</text>
+<line class="g" x1="690.0" x2="690.0" y1="50" y2="429"/><text class="t" x="690.0" y="445" text-anchor="middle">3.00x</text>
+<line class="a" x1="376.7" x2="376.7" y1="46" y2="429" stroke-dasharray="4 3"/>
+<text class="t" x="212" y="76.5" text-anchor="end">queries (512, ~30 tok)</text>
+<rect class="hf" x="220" y="54" width="88.9" height="11" rx="2"><title>HF Transformers (sdpa): 0.57x</title></rect><text class="v" x="312.9" y="63">0.57x</text>
+<rect class="nf" x="220" y="67" width="288.3" height="11" rx="2"><title>findingnemo bf16: 1.84x</title></rect><text class="v" x="512.3" y="76">1.84x</text>
+<rect class="nfmx" x="220" y="80" width="438.0" height="11" rx="2"><title>findingnemo MXFP8: 2.80x</title></rect><text class="v" x="662.0" y="89">2.80x</text>
+<text class="t" x="212" y="129.5" text-anchor="end">PMC chunks (1,024, ~450 tok)</text>
+<rect class="hf" x="220" y="107" width="69.2" height="11" rx="2"><title>HF Transformers (sdpa): 0.44x</title></rect><text class="v" x="293.2" y="116">0.44x</text>
+<rect class="nf" x="220" y="120" width="182.1" height="11" rx="2"><title>findingnemo bf16: 1.16x</title></rect><text class="v" x="406.1" y="129">1.16x</text>
+<rect class="nfmx" x="220" y="133" width="269.7" height="11" rx="2"><title>findingnemo MXFP8: 1.72x</title></rect><text class="v" x="493.7" y="142">1.72x</text>
+<text class="t" x="212" y="182.5" text-anchor="end">passages 1k tok</text>
+<rect class="hf" x="220" y="160" width="130.2" height="11" rx="2"><title>HF Transformers (sdpa): 0.83x</title></rect><text class="v" x="354.2" y="169">0.83x</text>
+<rect class="nf" x="220" y="173" width="211.1" height="11" rx="2"><title>findingnemo bf16: 1.35x</title></rect><text class="v" x="435.1" y="182">1.35x</text>
+<rect class="nfmx" x="220" y="186" width="307.4" height="11" rx="2"><title>findingnemo MXFP8: 1.96x</title></rect><text class="v" x="531.4" y="195">1.96x</text>
+<text class="t" x="212" y="235.5" text-anchor="end">passages 4k tok</text>
+<rect class="hf" x="220" y="213" width="90.5" height="11" rx="2"><title>HF Transformers (sdpa): 0.58x</title></rect><text class="v" x="314.5" y="222">0.58x</text>
+<rect class="nf" x="220" y="226" width="158.4" height="11" rx="2"><title>findingnemo bf16: 1.01x</title></rect><text class="v" x="382.4" y="235">1.01x</text>
+<rect class="nfmx" x="220" y="239" width="209.7" height="11" rx="2"><title>findingnemo MXFP8: 1.34x</title></rect><text class="v" x="433.7" y="248">1.34x</text>
+<text class="t" x="212" y="288.5" text-anchor="end">passages 8k tok</text>
+<rect class="hf" x="220" y="266" width="121.7" height="11" rx="2"><title>HF Transformers (sdpa): 0.78x</title></rect><text class="v" x="345.7" y="275">0.78x</text>
+<rect class="nf" x="220" y="279" width="157.5" height="11" rx="2"><title>findingnemo bf16: 1.01x</title></rect><text class="v" x="381.5" y="288">1.01x</text>
+<rect class="nfmx" x="220" y="292" width="194.5" height="11" rx="2"><title>findingnemo MXFP8: 1.24x</title></rect><text class="v" x="418.5" y="301">1.24x</text>
+<text class="t" x="212" y="341.5" text-anchor="end">figures (image only)</text>
+<rect class="hf" x="220" y="319" width="46.8" height="11" rx="2"><title>HF Transformers (sdpa): 0.30x</title></rect><text class="v" x="270.8" y="328">0.30x</text>
+<rect class="nf" x="220" y="332" width="202.9" height="11" rx="2"><title>findingnemo bf16: 1.30x</title></rect><text class="v" x="426.9" y="341">1.30x</text>
+<rect class="nfmx" x="220" y="345" width="224.6" height="11" rx="2"><title>findingnemo MXFP8: 1.43x</title></rect><text class="v" x="448.6" y="354">1.43x</text>
+<text class="t" x="212" y="394.5" text-anchor="end">figures + captions</text>
+<rect class="hf" x="220" y="372" width="48.8" height="11" rx="2"><title>HF Transformers (sdpa): 0.31x</title></rect><text class="v" x="272.8" y="381">0.31x</text>
+<rect class="nf" x="220" y="385" width="201.6" height="11" rx="2"><title>findingnemo bf16: 1.29x</title></rect><text class="v" x="425.6" y="394">1.29x</text>
+<rect class="nfmx" x="220" y="398" width="226.2" height="11" rx="2"><title>findingnemo MXFP8: 1.44x</title></rect><text class="v" x="450.2" y="407">1.44x</text>
+</svg>

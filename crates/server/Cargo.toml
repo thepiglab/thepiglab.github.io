@@ -1,0 +1,26 @@
+[package]
+name = "server"
+description = "The PIG Lab site: one Axum binary with every page and asset baked in."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pig-lab-site"
+path = "src/main.rs"
+
+[dependencies]
+pig = { path = "../pig" }
+fx = { path = "../fx" }
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "signal"] }
+maud = "0.27"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+rust-embed = { version = "8", features = ["interpolate-folder-path", "include-exclude"] }
+brotli = "8"
+flate2 = "1"
+png = "0.17"
+sha2 = "0.10"
+base64 = "0.22"
