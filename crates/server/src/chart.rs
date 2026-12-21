@@ -2,7 +2,8 @@
 //! fenced `chart` block of TOML, and this draws them as HTML and SVG in the
 //! site's own type and colours, so a figure never has to be made elsewhere.
 //!
-//! Give `[[bar]]` rows for a comparison, or `x` and `[[series]]` for lines.
+//! Give `[[bar]]` rows for a comparison, `x` and `[[series]]` for lines, or
+//! `[[violin]]` rows to show how values spread, not just where the middle is.
 
 use maud::{html, Markup};
 use serde::Deserialize;
@@ -31,6 +32,27 @@ struct Spec {
     x_label: Option<String>,
     #[serde(default)]
     series: Vec<Series>,
+    /// Words to print under the x values in place of the numbers: "under 40".
+    #[serde(default)]
+    x_names: Vec<String>,
+    #[serde(default)]
+    violin: Vec<Violin>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Violin {
+    label: String,
+    detail: Option<String>,
+    /// How common each value is, at evenly spaced points from `from` to `to`,
+    /// largest 1. Made from the data, not drawn by hand.
+    shape: Vec<f64>,
+    /// The middle half of the values lies between these.
+    low: f64,
+    median: f64,
+    high: f64,
+    #[serde(default)]
+    mark: bool,
 }
 
 #[derive(Deserialize)]
@@ -57,13 +79,14 @@ struct Series {
 /// Turn the TOML inside a `chart` block into a figure.
 pub fn render(source: &str) -> Result<String, String> {
     let spec: Spec = toml::from_str(source).map_err(|e| format!("chart: {}", e.message()))?;
-    let body = match (spec.bar.is_empty(), spec.series.is_empty()) {
-        (false, true) => bars(&spec)?,
-        (true, false) => lines(&spec)?,
-        (true, true) => return Err(format!("chart \"{}\": give [[bar]] rows or [[series]]", spec.title)),
-        (false, false) => {
+    let kinds = [!spec.bar.is_empty(), !spec.series.is_empty(), !spec.violin.is_empty()];
+    let body = match kinds {
+        [true, false, false] => bars(&spec)?,
+        [false, true, false] => lines(&spec)?,
+        [false, false, true] => violins(&spec)?,
+        _ => {
             return Err(format!(
-                "chart \"{}\": give [[bar]] rows or [[series]], not both",
+                "chart \"{}\": give one of [[bar]] rows, [[series]] or [[violin]] rows",
                 spec.title
             ))
         }
@@ -221,8 +244,10 @@ fn lines(spec: &Spec) -> Result<Markup, String> {
                 line.chart__grid.chart__grid--base[*value == from] x1=(left) x2=(at(right)) y1=(at(py(*value))) y2=(at(py(*value))) {}
                 text.chart__tick x=(left - 8.0) y=(at(py(*value) + 4.0)) text-anchor="end" { (tick(*value)) }
             }
-            @for x in &spec.x {
-                text.chart__tick x=(at(px(*x))) y=(at(bottom + 18.0)) text-anchor="middle" { (tick(*x)) }
+            @for (i, x) in spec.x.iter().enumerate() {
+                text.chart__tick x=(at(px(*x))) y=(at(bottom + 18.0)) text-anchor="middle" {
+                    @if let Some(name) = spec.x_names.get(i) { (name) } @else { (tick(*x)) }
+                }
             }
             @if let Some(label) = &spec.x_label {
                 text.chart__unit x=(at((left + right) / 2.0)) y=(at(height - 4.0)) text-anchor="middle" { (label) }
@@ -244,9 +269,96 @@ fn lines(spec: &Spec) -> Result<Markup, String> {
     })
 }
 
+fn violins(spec: &Spec) -> Result<Markup, String> {
+    let digits = spec.digits.unwrap_or(2);
+    let (from, to) = match (spec.from, spec.to) {
+        (Some(from), Some(to)) if to > from => (from, to),
+        _ => return Err(format!("chart \"{}\": violins need from and to", spec.title)),
+    };
+    for v in &spec.violin {
+        if v.shape.len() < 2 || !(v.low <= v.median && v.median <= v.high) {
+            return Err(format!(
+                "chart \"{}\": {} needs a shape and low <= median <= high",
+                spec.title, v.label
+            ));
+        }
+    }
+    let unit = spec.unit.as_deref().unwrap_or("");
+    let rows = spec.violin.len() as f64;
+    let (row, reach) = (58.0, 21.0);
+    let (width, left, right, top) = (640.0, 196.0, 548.0, 6.0);
+    let bottom = top + rows * row;
+    let height = bottom + 40.0;
+    let px = |x: f64| left + (x.clamp(from, to) - from) / (to - from) * (right - left);
+    let at = |v: f64| number(v, 1);
+    let by = step(from, to);
+    let mut ticks = Vec::new();
+    let mut value = (from / by).ceil() * by;
+    while value <= to + by * 1e-6 {
+        ticks.push(value);
+        value += by;
+    }
+    let summary = spec
+        .violin
+        .iter()
+        .map(|v| {
+            format!(
+                "{}: middle {}, middle half {} to {} {}",
+                v.label,
+                number(v.median, digits),
+                number(v.low, digits),
+                number(v.high, digits),
+                unit
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(". ");
+    Ok(html! {
+        svg.chart__plot.chart__violins viewBox={ "0 0 " (width) " " (at(height)) } role="img" aria-label=(summary) {
+            @for value in &ticks {
+                line.chart__grid x1=(at(px(*value))) x2=(at(px(*value))) y1=(at(top)) y2=(at(bottom)) {}
+                text.chart__tick x=(at(px(*value))) y=(at(bottom + 18.0)) text-anchor="middle" { (tick(*value)) }
+            }
+            @if !unit.is_empty() {
+                text.chart__unit x=(at((left + right) / 2.0)) y=(at(height - 2.0)) text-anchor="middle" { (unit) }
+            }
+            @for (i, v) in spec.violin.iter().enumerate() {
+                @let cy = top + (i as f64 + 0.5) * row;
+                @let n = v.shape.len() as f64 - 1.0;
+                @let upper: Vec<String> = v.shape.iter().enumerate().map(|(k, d)| format!("{},{}", at(px(from + (to - from) * k as f64 / n)), at(cy - d.clamp(0.0, 1.0) * reach))).collect();
+                @let lower: Vec<String> = v.shape.iter().enumerate().rev().map(|(k, d)| format!("{},{}", at(px(from + (to - from) * k as f64 / n)), at(cy + d.clamp(0.0, 1.0) * reach))).collect();
+                g.chart__violin.chart__violin--mark[v.mark] {
+                    text.chart__name x=(at(left - 16.0)) y=(at(cy - 1.0)) text-anchor="end" { (v.label) }
+                    @if let Some(detail) = &v.detail {
+                        text.chart__tick x=(at(left - 16.0)) y=(at(cy + 14.0)) text-anchor="end" { (detail) }
+                    }
+                    polygon.chart__shape points={ (upper.join(" ")) " " (lower.join(" ")) } {}
+                    line.chart__middle x1=(at(px(v.low))) x2=(at(px(v.high))) y1=(at(cy)) y2=(at(cy)) {}
+                    circle cx=(at(px(v.median))) cy=(at(cy)) r="5" {}
+                    text.chart__last x=(at(right + 16.0)) y=(at(cy + 4.0)) {
+                        (number(v.median, digits))
+                        @if !unit.is_empty() { tspan.chart__tick { " " (unit) } }
+                    }
+                }
+            }
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{render, step, tick};
+
+    #[test]
+    fn violins_need_a_range_and_ordered_quartiles() {
+        let good = "title = \"Gap\"\nunit = \"mm\"\nfrom = 0.0\nto = 4.0\n[[violin]]\nlabel = \"Nearest\"\nshape = [0.2, 1.0, 0.4, 0.1, 0.0]\nlow = 0.5\nmedian = 0.8\nhigh = 1.4\nmark = true\n";
+        let html = render(good).unwrap();
+        assert!(html.contains("<polygon"));
+        assert!(html.contains("chart__violin--mark"));
+        assert!(html.contains("Nearest: middle 0.80, middle half 0.50 to 1.40 mm"));
+        assert!(render(&good.replace("to = 4.0\n", "")).is_err());
+        assert!(render(&good.replace("median = 0.8", "median = 2.0")).is_err());
+    }
 
     #[test]
     fn bars_are_scaled_between_from_and_to() {

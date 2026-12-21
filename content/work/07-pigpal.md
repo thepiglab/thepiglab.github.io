@@ -6,6 +6,7 @@ summary = "A desktop app that listens to a Waveline Pro patient monitor over Eth
 repo = "https://github.com/thepiglab/pigpal"
 media = "pigpal.webp"
 media_alt = "Pig Pal replaying a saved session: ECG, pleth and arterial traces sweep across a monitor view while a note from surgery appears on the timeline"
+media_caption = "Pig Pal replaying a saved session, with a note from surgery on the timeline."
 featured = true
 +++
 

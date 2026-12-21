@@ -334,7 +334,7 @@ fn links(ctx: &Ctx, project: &Project, with_page: bool) -> Markup {
     let meta = &project.meta;
     html! {
         @if let Some(repo) = &meta.repo { a.link href=(repo) rel="noopener" { "GitHub " span aria-hidden="true" { "↗" } } }
-        @if let Some(demo) = &meta.demo { a.link href=(demo) rel="noopener" { "Live demo " span aria-hidden="true" { "↗" } } }
+        @if let Some(demo) = &meta.demo { a.link href=(demo) rel="noopener" { (meta.demo_label.as_deref().unwrap_or("Live demo")) " " span aria-hidden="true" { "↗" } } }
         @if with_page { a.link href=(page_of(ctx, project)) { "Notes " span aria-hidden="true" { "→" } } }
     }
 }
@@ -580,7 +580,12 @@ pub fn project(ctx: &Ctx, project: &Project) -> String {
                 h1.post__title { (meta.title) }
                 p.post__sum { (meta.summary) }
                 p.post__meta { span.card__links { (links(ctx, project, false)) } }
-                div.post__window { (window(ctx, project, at, true)) }
+                div.post__window {
+                    (window(ctx, project, at, true))
+                    @if let Some(caption) = meta.media_caption.as_deref().filter(|c| !c.trim().is_empty()) {
+                        p.post__cap { (caption) }
+                    }
+                }
                 div.prose { (PreEscaped(rebase(ctx.store, &project.html))) }
             }
             nav.post__nav aria-label="More work" {

@@ -6,6 +6,7 @@ summary = "A small, fast desktop viewer for EDF and BDF recordings. It reads sam
 repo = "https://github.com/thepiglab/oink"
 media = "oink.webp"
 media_alt = "oink showing a double banana montage with one channel selected, a time measurement, and the montage drawn on a head diagram"
+media_caption = "A double banana montage in oink, drawn on a head so you can see where each trace comes from."
 featured = true
 +++
 

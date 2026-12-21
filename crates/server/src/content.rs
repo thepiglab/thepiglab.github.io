@@ -33,11 +33,17 @@ pub struct Meta {
     pub repo: Option<String>,
     #[serde(default)]
     pub demo: Option<String>,
+    /// What the `demo` link says, when it is not a demo (a leaderboard, say). Defaults to "Live demo".
+    #[serde(default)]
+    pub demo_label: Option<String>,
     /// File name under `static/media/`.
     #[serde(default)]
     pub media: Option<String>,
     #[serde(default)]
     pub media_alt: String,
+    /// Shown under the picture on the project's own page, not on its card.
+    #[serde(default)]
+    pub media_caption: Option<String>,
     /// `cover` (default) crops to the window; `contain` shows the whole image on white,
     /// `dark` on near-black; `natural` lets the image set the window's shape.
     #[serde(default)]

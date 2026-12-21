@@ -5,6 +5,7 @@ thread = "image"
 summary = "Models that label the brain on a head CT: the motor cortex and 50 more structures, left and right. CT barely shows them, so the models learned from patients who had both a CT and an MRI. The largest has about a billion parameters, and a copy small enough for a browser runs inside bucket."
 media = "pigment.webp"
 media_alt = "Slices through a head CT from the top of the brain down and back: the plain scan on the left, and on the right the same slice with each brain structure pigment-101 found filled in its own colour"
+media_caption = "A head CT slice by slice: the plain scan on the left, and the structures pigment-101 found on the right."
 fit = "dark"
 featured = true
 model = true
@@ -106,4 +107,6 @@ value = 0.557
 
 Deep structures are mostly found better than the folds of the cortex. A second set of models concentrates on the motor cortex and 15 more structures, and does better there: 0.87 for the best, and 0.86 for the one small enough for a browser.
 
-The models have since been run over 11,736 public head scans to measure how close an artery on the inside of the skull comes to the motor cortex. [bucket](/work/bucket) has the result. No expert has reviewed the outlines: they are an aid to looking, not a clinical annotation.
+Labels on this many scans make questions about anatomy across thousands of people cheap to ask. The first one we asked is about the middle meningeal artery, which runs along the inside of the skull, right over the brain. An artery that passes close to the motor cortex could be a way to reach it from inside a blood vessel, so we wanted to know how close it comes, and how much that varies from person to person.
+
+The largest pigment models labelled the motor cortex on 11,736 public head scans, the artery was traced on each, and the gap between them measured on both sides of the head. On half of the 23,164 sides, the nearest branch passes within 0.8 mm of the motor cortex. The full analysis, with where on the head the artery comes closest and how that changes with the kind of scan and with age, is on the [bucket](/work/bucket) page, and the same measurement runs on a single scan in the [bucket viewer](https://thepiglab.github.io/bucket/).

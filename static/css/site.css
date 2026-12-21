@@ -600,6 +600,7 @@ img { display: block; max-width: 100%; height: auto; }
 .post__window .window__view { aspect-ratio: auto; }
 .post__window .window__view img { height: auto; object-fit: contain; }
 .post__window .window__view .sheet { font-size: 13px; }
+.post__cap { margin: 14px 0 0; max-width: 62ch; font-size: 13px; line-height: 1.5; }
 
 .prose { display: grid; gap: 1.15em; max-width: 66ch; font-size: 15.5px; }
 .prose h2, .prose h3 { margin-top: 0.8em; font-size: 1.7rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.015em; }
@@ -679,6 +680,15 @@ img { display: block; max-width: 100%; height: auto; }
 .chart__series circle { fill: var(--ink); }
 .chart__name { font-size: 12px; fill: var(--ink); }
 .chart__last { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.chart__violins .chart__name { font-size: 13px; }
+.chart__shape { fill: var(--ink); fill-opacity: 0.13; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.chart__middle { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.chart__violin circle { fill: var(--cream); stroke: var(--ink); stroke-width: 2.5; }
+.chart__violin .chart__last { font-size: 14px; }
+.chart__violin--mark .chart__shape { fill: var(--hot); fill-opacity: 0.3; stroke: var(--hot); }
+.chart__violin--mark .chart__middle { stroke: #9c3f38; }
+.chart__violin--mark circle { stroke: #9c3f38; }
+.chart__violin--mark .chart__name, .chart__violin--mark .chart__last { fill: #9c3f38; }
 .chart__series--mark polyline { stroke: var(--hot); stroke-width: 3; }
 .chart__series--mark circle { fill: var(--hot); }
 .chart__series--mark .chart__name, .chart__series--mark .chart__last { fill: #9c3f38; }

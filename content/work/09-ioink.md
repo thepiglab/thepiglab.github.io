@@ -6,6 +6,7 @@ summary = "Point an iPhone at a ventilator and it logs the numbers. iOink finds 
 repo = "https://github.com/thepiglab/iOink"
 media = "ioink.webp"
 media_alt = "A ventilator screen photographed straight on and from an angle, each corrected to the same flat view before reading"
+media_caption = "The same ventilator screen photographed straight on and at an angle, each flattened before reading."
 fit = "dark"
 featured = true
 +++
