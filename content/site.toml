@@ -11,7 +11,7 @@ github = "https://github.com/thepiglab"
 pig = "poster"
 # Where the site will be published. Needed if it lives under a path (a GitHub
 # project page, say), and it makes link previews and the sitemap work.
-# url = "https://thepiglab.github.io"
+url = "https://thepiglab.github.io"
 about = [
   "The Physiological Intelligence Group builds models and software for physiological signals: the EEG of a brain at rest or in seizure, the ECG in the minutes before an arrhythmia, the pressure inside a skull, the evoked potentials of a spinal cord, and the scans and slides that go with them.",
   "Most of what we make is software you can run. Viewers that open a recording at once, models small enough to live in a browser tab, and the runtimes that keep the large ones fast. A good share of it is written in Rust.",

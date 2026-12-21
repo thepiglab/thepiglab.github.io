@@ -27,7 +27,7 @@ Set where the site will be published, either as `url` under `[lab]` in
 `content/site.toml` or for one build:
 
 ```sh
-make build SITE_URL=https://thepiglab.github.io/site
+make build SITE_URL=https://example.github.io/lab
 ```
 
 With no address the site is built for the root of a domain, which is right for
