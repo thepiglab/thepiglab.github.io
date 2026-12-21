@@ -137,6 +137,11 @@ impl Site {
         for project in &lib.projects {
             pages.insert(project.page(), page(view::project(&ctx, project)));
         }
+        // Ready-made pages link from the root, so their links are moved under the base.
+        for (route, body) in &lib.pages {
+            let html = String::from_utf8_lossy(body).replace("href=\"/", &format!("href=\"{}/", address.base));
+            pages.insert(route.clone(), Asset::new(html.into_bytes(), HTML, effort));
+        }
         let missing = page(view::not_found(&ctx));
         Ok(Site {
             store,

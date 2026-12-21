@@ -135,6 +135,8 @@ pub struct Site {
 pub struct Library {
     pub site: Site,
     pub projects: Vec<Project>,
+    /// Finished pages published as they are: `content/pages/a/b.html` is served at `/a/b`.
+    pub pages: Vec<(String, Vec<u8>)>,
 }
 
 /// A picture in the notes, written as a fenced `picture` block.
@@ -258,7 +260,14 @@ impl Library {
             }
         }
         if problems.is_empty() {
-            Ok(Library { site, projects })
+            let mut pages: Vec<(String, Vec<u8>)> = Content::iter()
+                .filter_map(|p| {
+                    let route = p.strip_prefix("pages/")?.strip_suffix(".html")?.to_string();
+                    Some((format!("/{route}"), Content::get(&p)?.data.into_owned()))
+                })
+                .collect();
+            pages.sort();
+            Ok(Library { site, projects, pages })
         } else {
             Err(problems.join("\n"))
         }

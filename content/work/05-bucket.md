@@ -23,6 +23,22 @@ alt = "The inside of a skull from a CT scan. The artery is traced over the bone 
 
 With the artery traced and the cortex labelled, the viewer measures how close the two come. We ran the same measurement over 11,736 public head scans, 23,164 sides of the head in all. On half of them the nearest branch passes within 0.8 mm of the motor cortex, and on nine in ten within 2.2 mm.
 
+Pulled apart, the three pieces are the skull, the artery that runs along its inside, and the brain beneath it with the motor cortex in gold. The point where the artery comes closest to the cortex lines up across all three.
+
+```picture
+file = "bucket-exploded.webp"
+alt = "From left to right, a skull, the branching red middle meningeal artery and the brain with the motor cortex in gold. Dashed lines join matching points, and rings mark where the artery comes closest to the motor cortex. A round inset shows a cross-section of the artery beside the cortex, 0.82 mm apart"
+caption = "The skull, the middle meningeal artery and the brain, pulled apart. The rings mark the closest point in this head, 1.34 mm apart. The inset shows the typical gap across all 23,164 sides: 0.82 mm."
+```
+
+Put back together, the artery settles over the motor cortex and the skull closes over both.
+
+```picture
+file = "bucket-assembly.webp"
+alt = "The artery moves onto the gold strip of motor cortex on the brain until the two rings overlap, the skull slides over them, and the three layers separate again"
+caption = "The three layers coming together and apart again."
+```
+
 That is closer than it sounds. On 39 sides in a hundred the two touch, as far as the scan can tell.
 
 It is also rarely just one branch. The artery splits as it climbs the skull, and several of its branches run close to the cortex on the same side.
@@ -84,8 +100,8 @@ Where the closest point falls is much the same from person to person: most often
 
 ```picture
 file = "bucket-heatmap.webp"
-alt = "A real skull seen from the side, face to the right, painted dark red where the nearest artery branch most often comes closest to the motor cortex. The darkest spot sits on the side of the head above the temple, and a paler band runs from it up and back towards the top of the head"
-caption = "Where the artery comes closest to the motor cortex, over all 23,164 sides, painted on one real skull. The skull is from a public stroke scan (ISLES'24, CC BY-NC-SA 4.0)."
+alt = "A skull seen from the side, face to the right, painted dark red where the nearest artery branch most often comes closest to the motor cortex. A ring marks the darkest spot, on the side of the head above the temple, and a paler band runs from it up and back towards the top of the head"
+caption = "Where the artery comes closest to the motor cortex, over all 23,164 sides. The ring marks the spot where it happens most often."
 ```
 
 Turned around, the same map shows how the spot sits on the side of the head, just behind the forehead.
@@ -95,6 +111,8 @@ file = "bucket-skull-turn.webp"
 alt = "The same skull turning slowly through a full circle, with the dark red patch on each side of the head above the temple"
 caption = "The same map on a turning skull. Left and right sides are pooled, so both carry the same map."
 ```
+
+You can also [turn the skull yourself](/work/bucket/skull): rotate it, zoom in, and switch the map on and off.
 
 The artery has a front branch and a back branch, and either can be the one that comes closest. Across all the sides it is close to an even split: the back branch on 11,827, the front on 11,335.
 
