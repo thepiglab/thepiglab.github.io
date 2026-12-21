@@ -92,21 +92,14 @@ Even the fifth-nearest branch is usually about 2 mm away, and on 84 sides in a h
 
 Where the closest point falls is much the same from person to person: most often a spot on the side of the head above the temple, with a fainter band running from there up towards the top of the head.
 
-```picture
-file = "bucket-heatmap.webp"
-alt = "A skull seen from the side, face to the right, painted dark red where the nearest artery branch most often comes closest to the motor cortex. A ring marks the darkest spot, on the side of the head above the temple, and a paler band runs from it up and back towards the top of the head"
-caption = "Where the artery comes closest to the motor cortex, over all 23,164 sides. The ring marks the spot where it happens most often."
+```frame
+page = "/work/bucket/map"
+ratio = "11 / 10"
+title = "A skull you can turn, painted dark red where the nearest artery branch most often comes closest to the motor cortex. On both sides the darkest spot is above the temple, with a paler band running up and back towards the top of the head"
+caption = "Where the artery comes closest to the motor cortex: 11,591 left sides and 11,573 right sides, each on its own side of the skull. Drag to turn it."
 ```
 
-Turned around, the same map shows how the spot sits on the side of the head, just behind the forehead.
-
-```picture
-file = "bucket-skull-turn.webp"
-alt = "The same skull turning slowly through a full circle, with the dark red patch on each side of the head above the temple"
-caption = "The same map on a turning skull. Left and right sides are pooled, so both carry the same map."
-```
-
-The [3D skull](/work/bucket/skull) has this map too: choose Heat map at the top, then turn it any way you like.
+The pattern is much the same on both sides. Half of the left sides measure within 0.76 mm of the motor cortex, and half of the right sides within 0.88 mm. That gap is too small for this way of measuring to tell the two sides apart.
 
 The artery has a front branch and a back branch, and either can be the one that comes closest. Across all the sides it is close to an even split: the back branch on 11,827, the front on 11,335.
 

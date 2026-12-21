@@ -169,26 +169,59 @@ fn picture(source: &str) -> Result<String, String> {
     .into_string())
 }
 
-/// Markdown to HTML. A fenced block marked `chart` or `picture` is drawn as a
+/// A page of our own shown inside the notes, written as a fenced `frame` block.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Frame {
+    /// Address of a page in `content/pages/`, such as `/work/bucket/map`.
+    page: String,
+    /// Width over height, such as "11 / 9".
+    ratio: String,
+    /// What the page shows, for people who cannot see it.
+    title: String,
+    caption: Option<String>,
+}
+
+fn frame(source: &str) -> Result<String, String> {
+    let frame: Frame = toml::from_str(source).map_err(|e| format!("frame: {}", e.message()))?;
+    let route = frame.page.trim_end_matches('/').trim_start_matches('/');
+    if !frame.page.starts_with('/') || Content::get(&format!("pages/{route}.html")).is_none() {
+        return Err(format!("frame \"{}\": there is no content/pages/{route}.html", frame.page));
+    }
+    if !frame.ratio.chars().all(|c| c.is_ascii_digit() || matches!(c, ' ' | '/' | '.')) {
+        return Err(format!("frame \"{}\": ratio should look like \"11 / 9\"", frame.page));
+    }
+    Ok(maud::html! {
+        figure.pic {
+            iframe src={ "/" (route) } title=(frame.title) loading="lazy" style={ "aspect-ratio:" (frame.ratio) } {}
+            @if let Some(caption) = frame.caption.filter(|caption| !caption.trim().is_empty()) {
+                figcaption { (caption) }
+            }
+        }
+    }
+    .into_string())
+}
+
+/// Markdown to HTML. A fenced block marked `chart`, `picture` or `frame` is drawn as a
 /// figure instead of being shown as code.
 fn markdown(source: &str) -> Result<String, String> {
     use pulldown_cmark::{html, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
     let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_SMART_PUNCTUATION;
     let mut events = Vec::new();
-    let mut block: Option<(bool, String)> = None;
+    let mut block: Option<(String, String)> = None;
     for event in Parser::new_ext(source, options) {
         match (&mut block, event) {
             (None, Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(kind))))
-                if matches!(kind.as_ref(), "chart" | "picture") =>
+                if matches!(kind.as_ref(), "chart" | "picture" | "frame") =>
             {
-                block = Some((kind.as_ref() == "chart", String::new()));
+                block = Some((kind.to_string(), String::new()));
             }
             (Some((_, spec)), Event::Text(text)) => spec.push_str(&text),
-            (Some((is_chart, spec)), Event::End(TagEnd::CodeBlock)) => {
-                let figure = if *is_chart {
-                    crate::chart::render(spec)?
-                } else {
-                    picture(spec)?
+            (Some((kind, spec)), Event::End(TagEnd::CodeBlock)) => {
+                let figure = match kind.as_str() {
+                    "chart" => crate::chart::render(spec)?,
+                    "frame" => frame(spec)?,
+                    _ => picture(spec)?,
                 };
                 events.push(Event::Html(figure.into()));
                 block = None;
@@ -306,6 +339,14 @@ mod tests {
         slugs.sort();
         slugs.dedup();
         assert_eq!(slugs.len(), lib.projects.len(), "slugs must be unique");
+    }
+
+    #[test]
+    fn a_frame_block_needs_a_page_that_exists() {
+        let good = "```frame\npage = \"/work/bucket/map\"\nratio = \"11 / 9\"\ntitle = \"A skull\"\n```\n";
+        assert!(markdown(good).unwrap().contains("<iframe src=\"/work/bucket/map\""));
+        assert!(markdown(&good.replace("bucket/map", "bucket/none")).is_err());
+        assert!(markdown(&good.replace("11 / 9", "1;color:red")).is_err());
     }
 
     #[test]

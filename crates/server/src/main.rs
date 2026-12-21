@@ -165,7 +165,7 @@ impl Site {
             header::REFERRER_POLICY,
             HeaderValue::from_static("strict-origin-when-cross-origin"),
         );
-        headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+        headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("SAMEORIGIN"));
         response
     }
 }
@@ -296,7 +296,7 @@ fn export(site: &Site, out: &Path) -> Result<Written, String> {
     // never change, so browsers may keep them for good.
     let headers = format!(
         "{base}/a/*\n  Cache-Control: public, max-age=31536000, immutable\n\n\
-         /*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+         /*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n"
     );
     put(out, "_headers", headers.as_bytes(), w)?;
 
