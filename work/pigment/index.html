@@ -1,0 +1,828 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-RxPE2dUV8jpoSjhQtb0iPAjz0H2UblDnEB/pTG4MlDw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pigment · PIG Lab</title><meta name="description" content="Models that label the brain on a head CT: the motor cortex and 50 more structures, left and right. CT barely shows them, so the models learned from patients who had both a CT and an MRI. The largest has about a billion parameters, and a copy small enough for a browser runs inside bucket."><meta name="theme-color" content="#d8a798"><link rel="icon" type="image/png" href="/a/78359e3fb7/icon.png"><link rel="preload" as="font" type="font/woff2" crossorigin href="/a/34bf2cb064/fonts/PaperMono.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/a/ca0936a727/fonts/Allo.woff2"><link rel="modulepreload" href="/a/80a433aebe/wasm/fx.js"><link rel="preload" as="fetch" type="application/wasm" crossorigin href="/a/79f43fabef/wasm/fx_bg.wasm"><meta property="og:type" content="website"><meta property="og:site_name" content="PIG Lab"><meta property="og:title" content="pigment · PIG Lab"><meta property="og:description" content="Models that label the brain on a head CT: the motor cortex and 50 more structures, left and right. CT barely shows them, so the models learned from patients who had both a CT and an MRI. The largest has about a billion parameters, and a copy small enough for a browser runs inside bucket."><meta property="og:image" content="https://thepiglab.github.io/a/6d4044e9a9/card.png"><meta property="og:url" content="https://thepiglab.github.io/work/pigment/"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://thepiglab.github.io/work/pigment/"><style>@font-face{font-family:"Allo";src:url(/a/ca0936a727/fonts/Allo.woff2) format("woff2");font-weight:400 900;font-display:swap}@font-face{font-family:"Paper Mono";src:url(/a/34bf2cb064/fonts/PaperMono.woff2) format("woff2");font-weight:100 800;font-display:swap}/* PIG Lab. Colours are taken from the pink poster: a salmon page, numbers a
+   shade darker than it, near-black ink, and one coral for whatever is hot. */
+
+:root {
+  --page: #d8a798;
+  --faint: #bf907e;
+  --quiet: #5a382f;
+  --ink: #26130f;
+  --hot: #c4645b;
+  --hot-ink: #33100d;
+  --cream: #f6e9dc;
+  --soil: #2a1814;
+  --soil-line: #573830;
+  --soil-quiet: #c79e90;
+  --ochre: #cf9550;
+  --line: 1.5px;
+  --display: "Allo", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --mono: "Paper Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(18px, 4vw, 56px);
+  /* The frame around the hero sheet. The browser module uses the same sum. */
+  --frame: clamp(12px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.62 var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ol, ul, figure, pre { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+::selection { background: var(--hot); color: var(--hot-ink); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.wrap {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--page);
+}
+.skip:focus { top: 12px; }
+
+/* Display type: Allo with its roundness axis all the way up. */
+.hero__title, .about__lead, .head__title, .shelf__name, .card__title, .thread__name, .index__name,
+.person__name, .foot__mark, .post__title, .post__step b, .nav__mark,
+.prose h2, .prose h3 {
+  font-family: var(--display);
+  font-variation-settings: "ROND" 100;
+  transition: font-variation-settings 0.25s ease;
+}
+
+.eyebrow {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+/* The label's number sits in a block, like a highlighted reading on the sheet. */
+.eyebrow b {
+  display: inline-block;
+  margin-right: 0.7em;
+  padding: 0.32em 0.5em;
+  background: var(--hot);
+  color: var(--hot-ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.link {
+  padding: 1px 2px;
+  border-bottom: var(--line) solid currentColor;
+  white-space: nowrap;
+  transition: background-color 0.12s;
+}
+.link:hover { background: var(--hot); color: var(--hot-ink); border-color: var(--hot-ink); }
+
+/* ---------- The pig ---------- */
+
+.pig {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 82 / 87;
+  line-height: 0;
+}
+.pig img, .pig canvas { display: block; image-rendering: pixelated; }
+.pig img { width: 100%; height: auto; }
+
+/* ---------- A still strip of the sheet ---------- */
+
+.sheet {
+  overflow: hidden;
+  font: 400 11px/1.34 var(--mono);
+  white-space: pre;
+  color: var(--faint);
+  user-select: none;
+}
+.sheet b, .sheet i { color: var(--ink); font-weight: 700; font-style: normal; }
+.sheet mark {
+  background: var(--hot);
+  color: var(--hot-ink);
+  font-weight: 700;
+  box-shadow: -3px 0 0 var(--hot), 3px 0 0 var(--hot);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  --pig: clamp(180px, min(30vw, 40svh), 410px);
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 580px;
+  overflow: hidden;
+}
+
+.hero__sheet {
+  --sheet-page: #d8a798;
+  --sheet-faint: #bf907e;
+  --sheet-ink: #26130f;
+  --sheet-hot: #c4645b;
+  --sheet-hot-ink: #33100d;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nav {
+  position: absolute;
+  top: calc(var(--frame) + 26px);
+  left: calc(var(--frame) + 24px);
+  right: calc(var(--frame) + 24px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font: 500 13px/1 var(--mono);
+}
+.nav__mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3em 0.15em;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.nav__mark b { font-weight: 900; margin-right: 0.25em; }
+.nav__links { display: flex; gap: clamp(12px, 2vw, 28px); padding: 0.55em 0.25em; }
+.nav__links a { padding: 0.3em 0.25em; }
+/* The block behind a link under the pointer stays inside the room the sheet leaves for it. */
+.nav__links a:hover { background: linear-gradient(var(--hot) 0 0) center / 100% 1.35em no-repeat; color: var(--hot-ink); }
+
+.hero__pig {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: var(--pig);
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A square ring would box the pig in, so keyboard focus outlines the sprite itself. */
+.hero__pig:focus-visible { outline: 0; }
+.hero__pig:focus-visible canvas, .hero__pig:focus-visible img {
+  filter: drop-shadow(3px 0 0 var(--cream)) drop-shadow(-3px 0 0 var(--cream))
+    drop-shadow(0 3px 0 var(--cream)) drop-shadow(0 -3px 0 var(--cream));
+}
+
+/* The hint hangs off the pig's shoulder, clear of the title below. */
+.hero__note {
+  position: absolute;
+  left: calc(50% + var(--pig) * 0.5 + 44px);
+  top: calc(45% + var(--pig) * 0.16);
+  padding: 0.5em 0.35em;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+/* In pig mode the hint says so instead. */
+.hero__note-mode, :root[data-pig-mode] .hero__note-poke { display: none; }
+:root[data-pig-mode] .hero__note-mode { display: inline; }
+
+.hero__text {
+  position: absolute;
+  left: calc(var(--frame) + 24px);
+  right: calc(var(--frame) + 24px);
+  bottom: calc(var(--frame) + 30px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  pointer-events: none;
+}
+.hero__title {
+  width: fit-content;
+  padding: 0.06em 0.05em 0.1em;
+  font-size: clamp(2.5rem, 6.4vw, 6rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  pointer-events: auto;
+}
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--frame) + 30px);
+  translate: -50% 0;
+  padding: 0.6em 0.5em;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero__scroll span { display: inline-block; animation: nudge 1.4s steps(2, jump-none) infinite; }
+@keyframes nudge { 50% { translate: 0 3px; } }
+
+/* ---------- The lab ---------- */
+
+.about { padding-block: clamp(72px, 11vw, 150px) clamp(56px, 8vw, 110px); }
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+  margin-top: 30px;
+}
+.about__lead {
+  font-size: clamp(2rem, 4.7vw, 4.1rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.about__body { display: grid; gap: 1.1em; max-width: 54ch; padding-top: 0.5em; }
+
+.threads {
+  display: grid;
+  /* One equal column per listed thread, however many are listed. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: clamp(48px, 7vw, 96px);
+  border-top: var(--line) solid var(--ink);
+}
+.thread { padding: 20px 22px 12px; border-left: var(--line) solid var(--ink); }
+.thread:first-child { padding-left: 0; border-left: 0; }
+.thread__name { margin-top: 4px; font-size: 1.6rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+.thread__text { margin-top: 14px; font-size: 14px; }
+
+/* ---------- Section headings ---------- */
+
+.head { display: grid; gap: 16px; margin-bottom: clamp(44px, 6vw, 88px); }
+.head__title {
+  font-size: clamp(2.4rem, 6vw, 5.2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Work ---------- */
+
+.work { padding-top: clamp(80px, 11vw, 160px); }
+.work .head { margin-bottom: clamp(36px, 5vw, 64px); }
+
+/* The work comes in two shelves, models then software. Each shelf's name sticks
+   to the top of the screen while that shelf is in view, on the page's own ground,
+   so the cards slide under it. */
+.shelf + .shelf { margin-top: clamp(64px, 8vw, 120px); }
+.shelf__name {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--gutter)) clamp(28px, 4vw, 52px);
+  padding: 14px var(--gutter) 12px;
+  background: var(--page);
+}
+.shelf__name b { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.015em; }
+.shelf__name small { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 6vw, 96px);
+  row-gap: clamp(56px, 7vw, 100px);
+}
+.card { position: relative; align-self: start; }
+.card:nth-child(even) { margin-top: clamp(40px, 9vw, 140px); }
+
+/* The lead: a line from the window down the side of its blurb. */
+.card::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 24px;
+  bottom: 0;
+  width: var(--line);
+  background: var(--ink);
+  transition: background-color 0.15s;
+}
+
+.window {
+  position: relative;
+  z-index: 1;
+  width: 88%;
+  background: var(--cream);
+  border: var(--line) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: translate 0.16s ease, box-shadow 0.16s ease;
+}
+.window__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: var(--line) solid var(--ink);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+.window__dots { display: flex; gap: 4px; }
+.window__dots i { width: 8px; height: 8px; background: var(--ink); }
+.window__dots i:nth-child(2) { background: var(--hot); }
+.window__dots i:nth-child(3) { background: var(--ochre); }
+.window__name { overflow: hidden; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.window__view { display: grid; aspect-ratio: 16 / 10; overflow: hidden; }
+.window__view img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.window__view--contain { background: #fff; }
+.window__view--contain img { object-fit: contain; object-position: center; }
+.window__view--dark { background: #0d1116; }
+.window__view--natural { aspect-ratio: auto; }
+.window__view--natural img { height: auto; }
+.window__view .sheet { min-width: 0; overflow: hidden; padding: 12px 14px; background: var(--page); }
+
+.card__text { margin-left: 26px; padding: 30px 0 2px 28px; }
+.card__meta {
+  font: 500 11px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.card__meta b { color: var(--ink); }
+/* The electrode where the lead meets the blurb. */
+.card__meta::before {
+  content: "";
+  float: left;
+  width: 11px;
+  height: 11px;
+  margin: 2px 0 0 -34px;
+  background: var(--ink);
+  transition: background-color 0.15s;
+}
+.card__title {
+  margin-top: 10px;
+  font-size: clamp(1.8rem, 3.1vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.card__go { padding: 0 0.08em; margin-left: -0.08em; transition: background-color 0.15s; }
+/* The picture and the name open the notes; the description is plain text, free to select. */
+.card__shot { display: contents; color: inherit; text-decoration: none; }
+.card__sum { margin-top: 12px; max-width: 52ch; }
+.card__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 16px; font-size: 13px; }
+.card__links { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
+.card:has(.card__shot:hover, .card__go:hover, .card__go:focus-visible) .window { translate: -3px -3px; box-shadow: 9px 9px 0 var(--ink); }
+.card:has(.card__shot:hover, .card__go:hover, .card__go:focus-visible)::before,
+.card:has(.card__shot:hover, .card__go:hover, .card__go:focus-visible) .card__meta::before { background: var(--hot); }
+.card:has(.card__shot:hover, .card__go:hover, .card__go:focus-visible) .card__go { background: var(--hot); color: var(--hot-ink); }
+.card:has(.card__shot:hover, .card__go:hover, .card__go:focus-visible) .card__title { font-variation-settings: "ROND" 0; }
+
+.index { margin-top: clamp(72px, 9vw, 130px); }
+.index__list { margin-top: 18px; border-top: var(--line) solid var(--ink); }
+.index__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 3.4fr) 20px;
+  gap: 18px;
+  align-items: baseline;
+  padding: 15px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  transition: background-color 0.12s;
+}
+.index__row:hover { background: var(--hot); color: var(--hot-ink); }
+.index__name { font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+.index__kick { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); }
+.index__row:hover .index__kick { color: inherit; }
+.index__sum { font-size: 14px; }
+.index__go { text-align: right; }
+
+/* ---------- People ---------- */
+
+.people { padding-block: clamp(80px, 11vw, 160px) clamp(72px, 10vw, 140px); }
+.tree { display: grid; justify-items: center; }
+.person { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.person .pig { width: clamp(92px, 13vw, 164px); }
+.person--lead .pig { width: clamp(150px, 20vw, 246px); }
+.person figcaption { display: grid; gap: 6px; }
+.person__name { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+.person--lead .person__name { font-size: 2.2rem; }
+.person__role { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); }
+
+/* Leads again: one down from the top pig, a bar, and a drop to each of the rest. */
+.tree__row {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 880px);
+  margin-top: 62px;
+}
+.tree__row::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  width: var(--line);
+  height: 40px;
+  background: var(--ink);
+  translate: -50% 0;
+}
+.tree__row li { position: relative; padding-top: 44px; }
+.tree__row li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--line);
+  height: 28px;
+  background: var(--ink);
+  translate: -50% 0;
+}
+.tree__row li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--line);
+  background: var(--ink);
+}
+.tree__row li:first-child::after { left: 50%; }
+.tree__row li:last-child::after { right: 50%; }
+.tree__row li:only-child::after { display: none; }
+
+/* ---------- Footer ---------- */
+
+.foot { overflow: hidden; background: var(--soil); color: var(--page); }
+/* Wider than any screen and centred, so the strip always runs edge to edge. */
+.foot .sheet { width: max-content; margin-left: 50%; translate: -50% 0; padding-top: 26px; color: #6e483e; }
+.foot .sheet b, .foot .sheet i { color: var(--soil-quiet); }
+.foot .sheet mark { background: #9d3d35; color: #ffd9d0; box-shadow: -3px 0 0 #9d3d35, 3px 0 0 #9d3d35; }
+/* Pigs in type walk the pasture, two frames of legs. The script sends out one group at a
+   time (a pig, a pair, a mother and piglets) from the left or the right, and the next group
+   only once the last has gone, so they never meet. It sets data-walk to the side they head
+   for, and --lead, how far behind the group's first pig each one walks. */
+.foot__strip { position: relative; --t: 60s; }
+.sheet--small { display: none; }
+.trot {
+  position: absolute;
+  top: calc(26px + 3 * 1.34 * 11px);
+  z-index: 1;
+  left: var(--at);
+  font: 700 11px/1.34 var(--mono);
+  white-space: pre;
+  color: var(--page);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.trot--kid { color: var(--soil-quiet); }
+/* Behind each pig the scene fades out: solid right under it, clearing gradually outwards. */
+.trot::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  border-radius: 1ch;
+  background: var(--soil);
+  box-shadow: 0 0 14px 7px var(--soil);
+}
+.trot__body { display: inline-block; }
+.trot__l, .trot[data-walk="left"] .trot__r { display: none; }
+.trot[data-walk="left"] .trot__l { display: inline; }
+.trot__legs { position: relative; display: inline-block; }
+.trot__legs span + span { position: absolute; left: 0; top: 0; opacity: 0; }
+/* Standing still (reduced motion, or before the script runs): two of them, at rest. */
+.trot:nth-child(3) { --at: 58%; }
+.trot:nth-child(4) { --at: 47%; }
+.trot:nth-child(5), .trot:nth-child(6) { display: none; }
+/* A clicked pig hops or says oink; the script sets data-do and clears it when the animation ends. */
+.trot[data-do="jump"] .trot__body { animation: hop 0.55s ease-out; }
+.trot[data-do="oink"]::after {
+  content: "oink!";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  translate: -50% 0;
+  padding: 1px 6px;
+  background: var(--page);
+  color: var(--soil);
+  animation: oink 1s ease-out forwards;
+}
+/* A phone gets its own scene and a quicker crossing. */
+@media (max-width: 700px) {
+  .foot__strip { --t: 30s; }
+  .sheet--wide { display: none; }
+  .sheet--small { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foot__strip[data-parade] .trot { display: none; }
+  .foot__strip[data-parade] .trot[data-walk] { display: block; }
+  .trot[data-walk="right"] { left: calc(-18ch - var(--lead, 0ch)); animation: walk-right var(--t) linear forwards; }
+  .trot[data-walk="left"] { left: calc(100% + var(--lead, 0ch)); animation: walk-left var(--t) linear forwards; }
+  .trot__legs span { animation: step 0.5s steps(1) infinite; }
+  .trot__legs span + span { animation-delay: -0.25s; }
+  .trot--kid .trot__legs span { animation-duration: 0.36s; }
+  .trot--kid .trot__legs span + span { animation-delay: -0.18s; }
+}
+@keyframes walk-right { to { translate: calc(100vw + 70ch) 0; } }
+@keyframes walk-left { to { translate: calc(-100vw - 70ch) 0; } }
+@keyframes step { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes hop { 30% { translate: 0 -16px; } 55% { translate: 0 0; } 75% { translate: 0 -5px; } }
+@keyframes oink { 0% { opacity: 0; translate: -50% 4px; } 15%, 75% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -4px; } }
+.foot__in { max-width: 1280px; margin-inline: auto; padding: 44px var(--gutter) 52px; }
+.foot__mark {
+  font-size: clamp(4rem, 17vw, 15rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+/* One line under the name: who we are on the left, where to go on the right. */
+.foot__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px 40px;
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: var(--line) solid var(--soil-line);
+  font-size: 13px;
+}
+.foot__who { letter-spacing: 0.02em; }
+.foot__place { display: inline-block; margin-left: 0.9em; color: var(--soil-quiet); }
+.foot__nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+
+/* ---------- Project pages ---------- */
+
+.top { position: relative; height: 96px; }
+.top .nav { top: 28px; left: var(--gutter); right: var(--gutter); }
+/* The sprite's box includes the sparkles over the cap, so centring it leaves the
+   face low beside the wordmark. Lift it to sit the face on the text's line. */
+.nav__pig { position: relative; top: -5px; width: 41px; margin-right: 12px; }
+
+.post { max-width: 1010px; padding-block: clamp(36px, 6vw, 80px) clamp(64px, 9vw, 120px); }
+.post__title {
+  margin-top: 20px;
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.post__sum { max-width: 62ch; margin-top: 24px; font-size: 17px; line-height: 1.55; }
+.post__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 24px; margin-top: 22px; font-size: 13px; }
+.post__window { margin-block: clamp(36px, 5vw, 64px); }
+.post__window .window { width: calc(100% - 6px); }
+.post__window .window__view { aspect-ratio: auto; }
+.post__window .window__view img { height: auto; object-fit: contain; }
+.post__window .window__view .sheet { font-size: 13px; }
+.post__cap { margin: 14px 0 0; max-width: 62ch; font-size: 13px; line-height: 1.5; }
+
+.prose { display: grid; gap: 1.15em; max-width: 66ch; font-size: 15.5px; }
+.prose h2, .prose h3 { margin-top: 0.8em; font-size: 1.7rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.015em; }
+.prose h3 { font-size: 1.3rem; }
+.prose a { border-bottom: var(--line) solid currentColor; }
+.prose a:hover { background: var(--hot); color: var(--hot-ink); }
+.prose ul, .prose ol { display: grid; gap: 0.5em; padding-left: 1.4em; }
+.prose ul { list-style: square; }
+.prose ol { list-style: decimal; }
+.prose code { padding: 0.1em 0.35em; background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: 0.94em; }
+.prose pre { overflow-x: auto; padding: 14px 16px; background: var(--soil); color: var(--page); }
+.prose pre code { padding: 0; background: none; }
+.prose blockquote { margin: 0; padding-left: 1em; border-left: var(--line) solid var(--ink); color: var(--quiet); }
+.prose table { border-collapse: collapse; font-size: 14px; }
+.prose th, .prose td { padding: 6px 12px 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 38%, transparent); text-align: left; }
+
+/* Charts in the notes: a cream card like the windows, drawn from the numbers
+   in the project's own file (crates/server/src/chart.rs). */
+.chart {
+  display: grid;
+  gap: 16px;
+  width: calc(100% - 6px);
+  margin-block: 0.7em 0.9em;
+  padding: 20px 22px 18px;
+  background: var(--cream);
+  border: var(--line) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.pic {
+  width: calc(100% - 6px);
+  margin-block: 0.7em 0.9em;
+  background: var(--cream);
+  border: var(--line) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.pic img { width: 100%; height: auto; }
+.pic iframe { display: block; width: 100%; border: 0; }
+.pic figcaption { padding: 12px 16px 13px; border-top: var(--line) solid var(--ink); font-size: 13px; line-height: 1.5; }
+.chart__head { display: grid; gap: 5px; }
+.chart__title { font: 800 1.3rem/1.1 var(--display); letter-spacing: -0.01em; font-variation-settings: "ROND" 100; }
+.chart__sub, .chart__note { font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+.chart__note { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+
+.chart__bars { display: grid; gap: 11px; padding: 0; list-style: none; }
+.chart__row { display: grid; grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 6.2em; align-items: center; gap: 14px; }
+.chart__label { font-size: 13px; line-height: 1.3; text-align: right; }
+.chart__label small { display: block; font-size: 11px; color: var(--quiet); }
+.chart__track { position: relative; display: block; height: 14px; border-left: var(--line) solid var(--ink); }
+.chart__track i { position: absolute; left: 0; top: 5px; height: 4px; min-width: 1px; background: var(--ink); }
+.chart__track i::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: inherit;
+}
+.chart__row--mark .chart__track i { background: var(--hot); }
+.chart__value { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.chart__value small { font-size: 11px; font-weight: 400; color: var(--quiet); }
+.chart__row--mark .chart__label, .chart__row--mark .chart__value { color: #9c3f38; }
+.chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: -4px 6.2em 0 16em;
+  padding: 0 14px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+
+.chart__plot { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--mono); }
+.chart__grid { stroke: var(--ink); stroke-opacity: 0.16; stroke-width: 1; }
+.chart__grid--base { stroke-opacity: 1; stroke-width: 1.5; }
+.chart__tick, .chart__unit { font-size: 11px; fill: var(--quiet); }
+.chart__series polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.chart__series circle { fill: var(--ink); }
+.chart__name { font-size: 12px; fill: var(--ink); }
+.chart__last { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.chart__violins .chart__name { font-size: 13px; }
+.chart__shape { fill: var(--ink); fill-opacity: 0.13; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.chart__middle { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.chart__violin circle { fill: var(--cream); stroke: var(--ink); stroke-width: 2.5; }
+.chart__violin .chart__last { font-size: 14px; }
+.chart__violin--mark .chart__shape { fill: var(--hot); fill-opacity: 0.3; stroke: var(--hot); }
+.chart__violin--mark .chart__middle { stroke: #9c3f38; }
+.chart__violin--mark circle { stroke: #9c3f38; }
+.chart__violin--mark .chart__name, .chart__violin--mark .chart__last { fill: #9c3f38; }
+.chart__series--mark polyline { stroke: var(--hot); stroke-width: 3; }
+.chart__series--mark circle { fill: var(--hot); }
+.chart__series--mark .chart__name, .chart__series--mark .chart__last { fill: #9c3f38; }
+
+@media (max-width: 620px) {
+  .chart { padding: 16px 14px 14px; }
+  .chart__row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .chart__label { grid-column: 1 / -1; text-align: left; }
+  .chart__axis { margin-inline: 0 4.2em; padding: 0; }
+}
+
+.post__nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: end;
+  margin-top: clamp(56px, 8vw, 96px);
+  padding-top: 22px;
+  border-top: var(--line) solid var(--ink);
+}
+.post__step { display: grid; gap: 8px; width: fit-content; }
+.post__step span, .post__all { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); }
+.post__step b { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.post__step:hover b { background: var(--hot); color: var(--hot-ink); }
+.post__step--next { justify-self: end; text-align: right; }
+.post__all:hover { color: var(--ink); }
+
+.lost { display: grid; justify-items: start; gap: 18px; padding-block: 10vh 16vh; }
+.lost__pig { width: 164px; margin-bottom: 12px; }
+.lost .post__title { margin-top: 0; }
+.lost .post__sum { margin-top: 0; }
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card, .thread, .index__row, .person {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    @keyframes rise { from { opacity: 0; translate: 0 28px; } }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  .about__grid { grid-template-columns: 1fr; }
+  .threads { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .thread { padding: 20px 0 26px; border-left: 0; }
+  .thread + .thread { border-top: var(--line) solid var(--ink); }
+
+  .cards { grid-template-columns: 1fr; }
+  .card:nth-child(even) { margin-top: 0; }
+  .window { width: calc(100% - 8px); }
+
+  .index__row { grid-template-columns: 1fr 20px; gap: 4px 12px; }
+  .index__kick, .index__sum { grid-column: 1; }
+  .index__go { grid-column: 2; grid-row: 1; }
+
+  .foot__place { display: block; margin: 4px 0 0; }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 14.5px; }
+  .hero { --pig: clamp(164px, min(52vw, 32svh), 300px); }
+  .hero__pig { top: 40%; }
+  .hero__note, .hero__scroll { display: none; }
+  .nav { top: calc(var(--frame) + 16px); left: calc(var(--frame) + 10px); right: calc(var(--frame) + 10px); font-size: 12px; }
+  .nav__mark { font-size: 18px; }
+  .nav__links a:nth-child(2) { display: none; }
+  .hero__text {
+    left: calc(var(--frame) + 10px);
+    right: calc(var(--frame) + 10px);
+    bottom: calc(var(--frame) + 20px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero__title { font-size: clamp(2.3rem, 11.5vw, 3.6rem); }
+
+  .card::before { left: 14px; }
+  .card__text { margin-left: 14px; padding-left: 22px; }
+  .card__meta::before { margin-left: -28px; }
+  .top .nav { top: 24px; }
+  .post__nav { grid-template-columns: 1fr 1fr; }
+  .post__all { display: none; }
+  .tree__row { margin-top: 56px; }
+  .person__name { font-size: 1.15rem; }
+  .person__role { font-size: 10px; letter-spacing: 0.04em; }
+}
+</style></head><body class="inner"><a class="skip" href="#post">Skip to the article</a><header class="top"><nav class="nav" aria-label="Site"><a class="nav__mark" data-cut href="/"><span class="pig nav__pig" data-pig="poster" aria-hidden="true"><img src="/a/8ea3dc7088/pig/poster.png" width="82" height="86" alt="" decoding="async"></span><b>PIG</b> Lab</a><div class="nav__links" data-cut><a href="/#work">Work</a><a href="/#people">People</a><a href="https://github.com/thepiglab" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div></nav></header><main class="post wrap" id="post"><article><p class="eyebrow"><b>Images</b> Brain labels on head CT</p><h1 class="post__title">pigment</h1><p class="post__sum">Models that label the brain on a head CT: the motor cortex and 50 more structures, left and right. CT barely shows them, so the models learned from patients who had both a CT and an MRI. The largest has about a billion parameters, and a copy small enough for a browser runs inside bucket.</p><p class="post__meta"><span class="card__links"></span></p><div class="post__window"><div class="window"><div class="window__bar"><span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window__name">pigment.webp</span></div><div class="window__view window__view--contain window__view--dark"><img src="/a/574d55a1b6/media/pigment.webp" alt="Slices through a head CT from the top of the brain down and back: the plain scan on the left, and on the right the same slice with each brain structure pigment-101 found filled in its own colour" width="1000" height="625" loading="eager" decoding="async"></div></div><p class="post__cap">A head CT slice by slice: the plain scan on the left, and the structures pigment-101 found on the right.</p></div><div class="prose"><p>A head CT is the scan most patients get first, but on CT the folds and deep structures of the brain are hard to tell apart. On MRI they are easy. pigment finds them on the CT alone.</p>
+<p>No one drew the labels by hand. For each patient in several public datasets who had both scans, an automatic method labelled the brain on the MRI, and the model learned to find the same structures on that patient’s CT. Scans used to check it were kept apart from training, patient by patient.</p>
+<p>To see more brains than the paired scans offer, a second model learned to turn an MRI into a CT, so brains that were only ever scanned by MRI could be used in training as well. Its newest version, tested on 91 scans it had not seen, is off by 7.6 units on average inside the brain, on a scale where water is 0 and air is -1000. The largest pigment model also labelled thousands of hospital CTs that had no MRI, and those went into training too. Only real CTs are used to check the result.</p>
+<figure class="pic"><img src="/a/26f9c32486/media/pigment-mri2ct.webp" width="976" height="418" alt="Three slices side by side, moving through the head together: an MRI, the CT the model made from it, and the same patient's real CT" loading="lazy" decoding="async"><figcaption>An MRI, the CT made from it, and the patient's real CT.</figcaption></figure><figure class="chart"><figcaption class="chart__head"><b class="chart__title">The small models keep up</b><span class="chart__sub">Overlap with the MRI labels (Dice), averaged over 100 structures on 142 scans set aside from training. 1.0 is a perfect match.</span></figcaption><ol class="chart__bars"><li class="chart__row"><span class="chart__label">1,111M<small>graphics card</small></span><span class="chart__track" aria-hidden="true"><i style="width:76.90%"></i></span><b class="chart__value">0.769</b></li><li class="chart__row"><span class="chart__label">220M<small>graphics card</small></span><span class="chart__track" aria-hidden="true"><i style="width:76.60%"></i></span><b class="chart__value">0.766</b></li><li class="chart__row"><span class="chart__label">57M<small>graphics card</small></span><span class="chart__track" aria-hidden="true"><i style="width:76.60%"></i></span><b class="chart__value">0.766</b></li><li class="chart__row"><span class="chart__label">14M<small>ordinary processor</small></span><span class="chart__track" aria-hidden="true"><i style="width:75.60%"></i></span><b class="chart__value">0.756</b></li><li class="chart__row chart__row--mark"><span class="chart__label">9.5M<small>browser, runs in bucket</small></span><span class="chart__track" aria-hidden="true"><i style="width:71.80%"></i></span><b class="chart__value">0.718</b></li></ol><p class="chart__note">M is millions of parameters, a measure of a model's size. The labels come from an automatic method on MRI, not from a person.</p></figure>
+<p>The smallest is the one in <a href="/work/bucket/">bucket</a>. It is a 19 MB download and labels a whole scan in the page in a few seconds.</p>
+<figure class="pic"><img src="/a/4902fca0a8/media/pigment-bucket.webp" width="900" height="506" alt="A head CT in the bucket viewer: a 3D skull turning with the brain inside it coloured by structure, beside one slice with the same colours, then single structures picked out one at a time" loading="lazy" decoding="async"><figcaption>The browser model at work in bucket.</figcaption></figure><figure class="chart"><figcaption class="chart__head"><b class="chart__title">Which structures does it find best?</b><span class="chart__sub">The same overlap for the browser model, one structure at a time.</span></figcaption><ol class="chart__bars"><li class="chart__row"><span class="chart__label">Thalamus</span><span class="chart__track" aria-hidden="true"><i style="width:89.20%"></i></span><b class="chart__value">0.89</b></li><li class="chart__row"><span class="chart__label">Brainstem</span><span class="chart__track" aria-hidden="true"><i style="width:89.10%"></i></span><b class="chart__value">0.89</b></li><li class="chart__row chart__row--mark"><span class="chart__label">Motor cortex</span><span class="chart__track" aria-hidden="true"><i style="width:84.40%"></i></span><b class="chart__value">0.84</b></li><li class="chart__row"><span class="chart__label">Putamen</span><span class="chart__track" aria-hidden="true"><i style="width:83.40%"></i></span><b class="chart__value">0.83</b></li><li class="chart__row"><span class="chart__label">Hippocampus</span><span class="chart__track" aria-hidden="true"><i style="width:79.40%"></i></span><b class="chart__value">0.79</b></li><li class="chart__row"><span class="chart__label">Insula</span><span class="chart__track" aria-hidden="true"><i style="width:75.60%"></i></span><b class="chart__value">0.76</b></li><li class="chart__row"><span class="chart__label">Broca's area</span><span class="chart__track" aria-hidden="true"><i style="width:67.60%"></i></span><b class="chart__value">0.68</b></li><li class="chart__row"><span class="chart__label">Visual cortex</span><span class="chart__track" aria-hidden="true"><i style="width:55.70%"></i></span><b class="chart__value">0.56</b></li></ol></figure>
+<p>Deep structures are mostly found better than the folds of the cortex. A second set of models concentrates on the motor cortex and 15 more structures, and does better there: 0.87 for the best, and 0.86 for the one small enough for a browser.</p>
+<p>Labels on this many scans make questions about anatomy across thousands of people cheap to ask. The first one we asked is about the middle meningeal artery, which runs along the inside of the skull, right over the brain. An artery that passes close to the motor cortex could be a way to reach it from inside a blood vessel, so we wanted to know how close it comes, and how much that varies from person to person.</p>
+<p>The largest pigment models labelled the motor cortex on 11,736 public head scans, the artery was traced on each, and the gap between them measured on both sides of the head. On half of the 23,164 sides, the nearest branch passes within 0.8 mm of the motor cortex. The full analysis, with where on the head the artery comes closest and how that changes with the kind of scan and with age, is on the <a href="/work/bucket/">bucket</a> page, and the same measurement runs on a single scan in the <a href="https://thepiglab.github.io/bucket/">bucket viewer</a>.</p>
+</div></article><nav class="post__nav" aria-label="More work"><a class="post__step" href="/work/peegui/"><span>← Previous</span><b>pEEGui</b></a><a class="post__all" href="/#work">All work</a><a class="post__step post__step--next" href="/work/bucket/"><span>Next →</span><b>bucket</b></a></nav></main><footer class="foot"><div class="foot__strip" aria-hidden="true"><pre class="sheet sheet--wide">             .     <b>*</b>                                             + .                      .                  +                     .            +                        <b>,</b><b>-</b><b>.</b>                           . +       <b>*</b>          .  .   <b>*</b>           .      +             
+           +             +                                          +  .    +                   <b>*</b>               + ++    .             +                                <b>*</b><b>(</b> <b>(</b>     .        .                <b>*</b>                   +          +               +          
+     +                           +       +   +                   .          .                    .                     +   .                     +  <b>*</b>   .                <b>`</b><b>-</b><b>'</b>                              <b>*</b>                                     +                   
+                                                                                                        ,@@.                                                                         ,@@.                                                                           
+   +--+--+--+--+--+--+                   +--+--+--+--+--+--+               +--+--+--+--+--+--+         (@@@@)                  +--+--+--+--+--+--+              +--+--+--+          (@@@@)           +--+--+--+--+--+--+                   +--+--+--+--+            
+   |  |  |  |  |  |  |                   |  |  |  |  |  |  |               |  |  |  |  |  |  |           ||                    |  |  |  |  |  |  |              |  |  |  |            ||             |  |  |  |  |  |  |                   |  |  |  |  |            
+,""'."""",  . ",."..',"","..' ""'"', "",'","'".", """"'"  ., ,".".",'""' ''" """'''.".,"..''"'. "...",""" '.,...',',"' ., '"""'.'""",'"",," "'  """'' "","" ","""",'","""''" .'" ,"' . '.""'",".".  ",.."",",, "..''  .", '"',"""'',, """,,.  "'..'''.,"'".'"' ","'"
+</pre><pre class="sheet sheet--small">             .     <b>*</b>                                             + .     <b>,</b><b>-</b><b>.</b>              .                  +
+                     .            +                                     <b>(</b> <b>(</b>              . +       <b>*</b>          
+.  .   <b>*</b>           .      +                        +             +       <b>`</b><b>-</b><b>'</b>                                + 
+                              ,@@.                              ,@@.                  ,@@.                    
+                             (@@@@)      +--+--+--+--+         (@@@@)                (@@@@)                   
+                               ||        |  |  |  |  |           ||                    ||                     
+ ""'",..,', "."'""',"' ,,"",.",,,","""""'''''''"""," . "".".','"'''.' ".', ,"',,""''' "' "",",","..',,.'""',..
+</pre><pre class="trot trot--big"><span class="trot__body"><span class="trot__r">  ,-----. ^  ^
+~(       ('oo')
+<span class="trot__legs"><span>  `-/\-/\'</span><span>  `-||-||'</span></span></span><span class="trot__l"> ^  ^ ,-----.
+('oo')       )~
+<span class="trot__legs"><span>     `/\-/\-'</span><span>     `||-||-'</span></span></span></span></pre><pre class="trot trot--kid"><span class="trot__body"><span class="trot__r">  ,--.^ ^
+~(   ('oo')
+<span class="trot__legs"><span>  `/\/\'</span><span>  `||||'</span></span></span><span class="trot__l"> ^ ^.--,
+('oo')   )~
+<span class="trot__legs"><span>     `/\/\'</span><span>     `||||'</span></span></span></span></pre><pre class="trot trot--kid"><span class="trot__body"><span class="trot__r">  ,--.^ ^
+~(   ('oo')
+<span class="trot__legs"><span>  `/\/\'</span><span>  `||||'</span></span></span><span class="trot__l"> ^ ^.--,
+('oo')   )~
+<span class="trot__legs"><span>     `/\/\'</span><span>     `||||'</span></span></span></span></pre><pre class="trot trot--big"><span class="trot__body"><span class="trot__r">  ,-----. ^  ^
+~(       ('oo')
+<span class="trot__legs"><span>  `-/\-/\'</span><span>  `-||-||'</span></span></span><span class="trot__l"> ^  ^ ,-----.
+('oo')       )~
+<span class="trot__legs"><span>     `/\-/\-'</span><span>     `||-||-'</span></span></span></span></pre></div><div class="foot__in"><p class="foot__mark">PIG Lab</p><div class="foot__row"><p class="foot__who">Physiological Intelligence Group <span class="foot__place">University of Florida</span></p><nav class="foot__nav" aria-label="Footer"><a class="link" href="/#work">Work</a><a class="link" href="/#people">People</a><a class="link" href="https://github.com/thepiglab" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav></div></div></footer><script type="module">import init from "/a/80a433aebe/wasm/fx.js";init({module_or_path:"/a/79f43fabef/wasm/fx_bg.wasm"});</script></body></html>
