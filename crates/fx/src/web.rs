@@ -367,9 +367,21 @@ pub fn boot() -> Option<()> {
                 continue;
             };
             let clicked = el.clone();
+            let window = win.clone();
             listen(&el, "click", move || {
-                let act = if js_sys::Math::random() < 0.5 { "jump" } else { "oink" };
-                let _ = clicked.set_attribute("data-do", act);
+                if !calm {
+                    // The animation's end clears this again (see `parade`).
+                    let act = if js_sys::Math::random() < 0.5 { "jump" } else { "oink" };
+                    let _ = clicked.set_attribute("data-do", act);
+                    return;
+                }
+                // With reduced motion nothing animates, so the pig only speaks, and a timer hushes it.
+                let _ = clicked.set_attribute("data-do", "oink");
+                let hushed = clicked.clone();
+                let hush = Closure::once_into_js(move || {
+                    let _ = hushed.remove_attribute("data-do");
+                });
+                let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(hush.unchecked_ref(), 1_000);
             });
         }
     }

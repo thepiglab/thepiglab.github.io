@@ -36,7 +36,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p, ol, ul, figure, pre { margin: 0; padding: 0; }
+h1, h2, h3, h4, p, ol, ul, figure, pre { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -62,7 +62,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* Display type: Allo with its roundness axis all the way up. */
 .hero__title, .about__lead, .head__title, .shelf__name, .card__title, .thread__name, .index__name,
-.rt__name, .rt__fig b, .person__name, .foot__mark, .post__title, .post__step b, .nav__mark,
+.person__name, .foot__mark, .post__title, .post__step b, .nav__mark,
 .prose h2, .prose h3 {
   font-family: var(--display);
   font-variation-settings: "ROND" 100;
@@ -284,7 +284,6 @@ img { display: block; max-width: 100%; height: auto; }
   line-height: 0.95;
   letter-spacing: -0.025em;
 }
-.head__sub { max-width: 54ch; color: var(--quiet); }
 
 /* ---------- Work ---------- */
 
@@ -726,7 +725,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .card, .thread, .index__row, .rt__row, .person {
+    .card, .thread, .index__row, .person {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
@@ -755,16 +754,6 @@ img { display: block; max-width: 100%; height: auto; }
   .index__row { grid-template-columns: 1fr 20px; gap: 4px 12px; }
   .index__kick, .index__sum { grid-column: 1; }
   .index__go { grid-column: 2; grid-row: 1; }
-
-  /* Name and model on the left, the figure stacked on the right, notes below. */
-  .rt__row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding-block: 18px; }
-  .rt__row--head { display: none; }
-  .rt__name { grid-area: 1 / 1; }
-  .rt__model { grid-area: 2 / 1; }
-  .rt__fig { grid-area: 1 / 2 / span 2; max-width: 16ch; text-align: right; }
-  .rt__fig b { display: block; margin: 0 0 4px; }
-  .rt__vs, .rt__hw { grid-column: 1 / -1; font-size: 13px; }
-  .rt__vs { margin-top: 6px; }
 
   .foot__place { display: block; margin: 4px 0 0; }
 }

@@ -278,7 +278,11 @@ fn export(site: &Site, out: &Path) -> Result<Written, String> {
     if !site.address.origin.is_empty() {
         let root = format!("{}{base}", site.address.origin);
         let mut map = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-        for route in site.pages.keys() {
+        for (route, page) in &site.pages {
+            // A page that asks not to be indexed (one shown inside another) stays out.
+            if String::from_utf8_lossy(page.body()).contains("<meta name=\"robots\" content=\"noindex\">") {
+                continue;
+            }
             let path = if route == "/" {
                 "/".to_string()
             } else {
@@ -491,6 +495,7 @@ mod tests {
         let home = read("index.html");
         assert!(read("robots.txt").contains("https://example.org/lab/sitemap.xml"));
         assert!(read("sitemap.xml").contains("<loc>https://example.org/lab/</loc>"));
+        assert!(!read("sitemap.xml").contains("/work/bucket/map/"), "a noindex page is in the sitemap");
         assert!(out.join("favicon.ico").is_file() && out.join(".nojekyll").is_file());
 
         let mut pages = vec![

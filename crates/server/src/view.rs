@@ -64,9 +64,15 @@ fn rebase(store: &Store, html: &str) -> String {
             };
             let is_file = path.rsplit('/').next().is_some_and(|last| last.contains('.'));
             if let Some(picture) = path.strip_prefix("/media/") {
-                // A picture in the notes: point at the file's cache-forever URL.
-                out.push_str(&store.url(&format!("media/{picture}")));
+                // A picture in the notes: point at the file's cache-forever URL, and give
+                // its size so the text below does not jump when it arrives.
+                let file = format!("media/{picture}");
+                out.push_str(&store.url(&file));
                 out.push_str(tail);
+                let size = store.get(&file).and_then(|asset| dimensions(asset.body()));
+                if let (Some((w, h)), true) = (size, rest[..start].ends_with("src=\"")) {
+                    out.push_str(&format!("\" width=\"{w}\" height=\"{h}"));
+                }
                 rest = &rest[end..];
                 continue;
             }
@@ -460,7 +466,7 @@ pub fn home(ctx: &Ctx) -> String {
                     h2.head__title { "What we’ve built" }
                 }
                 // Two shelves: the models first, then the software. Each counts from 01.
-                @for (s, (name, shelf)) in [("Models", &models), ("Software", &software)].into_iter().enumerate() {
+                @for (name, shelf) in [("Models", &models), ("Software", &software)] {
                     @if !shelf.is_empty() {
                         div.shelf {
                             h3.shelf__name #(name.to_lowercase()) {
@@ -473,7 +479,7 @@ pub fn home(ctx: &Ctx) -> String {
                                     @let href = page_of(ctx, p);
                                     li.card {
                                         // The picture opens the notes too; the title's link is the one in the tab order.
-                                        a.card__shot href=(href) tabindex="-1" { (window(ctx, p, i, s == 0 && i < 2)) }
+                                        a.card__shot href=(href) tabindex="-1" { (window(ctx, p, i, false)) }
                                         div.card__text {
                                             p.card__meta { b { (format!("{:02}", i + 1)) } " " (thread(&p.meta.thread)) " · " (p.meta.kicker) }
                                             h4.card__title {
@@ -499,7 +505,7 @@ pub fn home(ctx: &Ctx) -> String {
                                         b.index__name { (p.meta.title) }
                                         span.index__kick { (p.meta.kicker) }
                                         span.index__sum { (p.meta.summary) }
-                                        span.index__go aria-hidden="true" { (if p.meta.repo.is_some() { "↗" } else { "→" }) }
+                                        span.index__go aria-hidden="true" { "→" }
                                     }
                                 }
                             }
@@ -511,7 +517,7 @@ pub fn home(ctx: &Ctx) -> String {
             section.people #people {
               div.wrap {
                 header.head {
-                    p.eyebrow { b { "04" } " People" }
+                    p.eyebrow { b { "03" } " People" }
                     h2.head__title { "Who we are" }
                 }
                 div.tree {
@@ -651,6 +657,9 @@ mod tests {
             rebase(&store, r#"<img src="/media/none.webp">"#),
             r#"<img src="/lab/a/missing/media/none.webp">"#
         );
+        // One that exists reserves its space too.
+        let real = rebase(&store, r#"<img src="/media/pigment.webp" alt="x">"#);
+        assert!(real.contains(r#"pigment.webp" width=""#) && real.contains(r#"" height=""#) && real.ends_with(r#"" alt="x">"#), "{real}");
         assert_eq!(
             rebase(&Store::load(None, ""), r#"<a href="/">home</a>"#),
             r#"<a href="/">home</a>"#
